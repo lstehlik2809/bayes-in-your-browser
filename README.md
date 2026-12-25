@@ -6,7 +6,7 @@ A small educational People Analytics lab, built with HTML, CSS and JavaScript. I
 
 ## Run locally
 
-Use a recent Node.js release (tested with Node 24). There are no npm dependencies, build step, runtime CDNs, API keys or model-fitting backend. Fonts (Bricolage Grotesque, Instrument Sans, Caveat) are self-hosted latin subsets in `fonts/`, each under the SIL Open Font License 1.1 with its license file alongside.
+Use a recent Node.js release (tested with Node 24). There are no npm dependencies, build step, runtime CDNs, API keys or model-fitting backend. The interface uses system fonts. The original font assets and their licenses remain in `fonts/`.
 
 ```sh
 npm run dev
@@ -16,11 +16,19 @@ Open `http://127.0.0.1:4173`. Optional server arguments: `npm run dev -- --host 
 
 All six analyses run inside a module Web Worker. Controls, navigation, theme changes and cancellation remain on the main thread. The bundled dataset loads from this same static site; there are no analytics or remote inference requests.
 
+## Reading the first fit
+
+The first page load samples the overall attrition probability. The observed 237 Yes and 1,233 No records update a Beta(1, 1) prior to Beta(238, 1234). Use the percentage field to estimate the posterior probability that the parameter exceeds a chosen threshold. The 15% default is illustrative. The estimate counts draws strictly above that value and can vary with the seed. A valid query is exported in `thresholdQuery` with the selected parameter ID, threshold in 0–1 units, count above, total retained and fraction above.
+
+Each of the six examples keeps its latest completed fit, selected parameter and form settings in memory for the lifetime of the page. Switching examples stops unfinished sampling and restores the destination without launching another worker. Edits hide the previous results and disable export until **Run model** completes or **Restore last run** restores the previous fit with its original settings. Unfinished edits also survive switching examples. **Run again** repeats a fit. **Reset** clears only the active example and reload discards all saved fits. Grouped proportions have independent priors. For logistic odds ratios, the two illustrative probabilities use the same coefficient draws at the reference profile and after the indicated predictor change. The app takes each median after transforming the draws.
+
+The UI revision leaves all six likelihoods, priors, samplers and diagnostic thresholds unchanged.
+
 ## Analyses
 
 | Analysis | Question and result | Sampling method |
 | --- | --- | --- |
-| Estimate a proportion | What fraction of included employees have Attrition=Yes, overall or separately by category? | Independent draws from each exact Beta posterior |
+| Estimate a proportion | What underlying probability of Attrition=Yes is plausible overall or separately by category? | Independent draws from each exact Beta posterior |
 | Compare income groups | How do two groups' geometric mean monthly incomes compare? | Independent draws from the exact Normal–Inverse-Gamma posterior |
 | Model income | How is log monthly income associated with 1–5 selected predictors? | Independent draws from the exact Normal–Inverse-Gamma posterior |
 | Model attrition | How is Attrition=Yes associated with 1–5 selected predictors, conditional on the others? | Preconditioned Metropolis-adjusted Langevin sampling (MALA) |

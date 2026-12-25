@@ -124,13 +124,13 @@ await installCursor();
 await stepAnimations(2150, 75);
 hold(3200);
 
-// cursor to "Try an analysis", click, scroll to the lab
-await moveTo('.hero .primary-button', 12);
+// Move to the analysis selector
+await moveTo('#tab-proportion', 12);
 hold(250);
 await clickRing();
 await finishAll();
 const labTop = await docTop('#lab');
-await scrollTo(labTop + 40, 8, 55);
+await scrollTo(labTop - 16, 8, 55);
 await finishAll();
 await shot(700);
 
@@ -145,7 +145,7 @@ await clickRing();
 await page.locator('#run-button').click();
 await recordUntil(resultsShown, 1, 120);
 await pauseAll();
-await page.locator('#parameter-select').selectOption('Human Resources').catch(() => {});
+await page.locator('#parameter-select').selectOption({label:'Human Resources'});
 await pauseAll();
 await shot(200);
 await stepAnimations(1100, 70);
@@ -171,12 +171,12 @@ await pauseAll();
 await shot(300);
 // bring the pooling chart into view, then let it draw
 const overview = await docTop('#model-overview');
-await scrollTo(overview - 440, 7, 55);
+await scrollTo(overview - 20, 7, 55);
 await pauseAll();
 await stepAnimations(1000, 70);
 hold(4200);
 // down to the posterior histogram and the MCMC traces
-const charts = await docTop('#interpretation');
+const charts = await docTop('#histogram');
 await scrollTo(charts - 40, 7, 55);
 await pauseAll();
 await stepAnimations(1350, 75);
